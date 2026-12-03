@@ -147,7 +147,7 @@ td.ycell.bad button{color:var(--no)}
 }
 </style>
 </head>
-<body data-build="a14e793d">
+<body data-build="fcf0b2ea">
 
 <!-- 게이트 기호 — 직접 그린 SVG (외부 이미지는 언젠가 깨집니다) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1093,12 +1093,17 @@ function gameSort(v){
    실패해도 공용 키는 지우지 않습니다 — 여기서 안 맞는 암호가 다른 도구에서는
    맞을 수 있어, 지우면 남의 기억까지 날리게 됩니다.
    ══════════════════════════════════════════════════════════════ */
-const LOCK_KEY='ecm_v1_pw', SHARED_KEY='hong_pw_v1';
+const LOCK_KEY='ecm_v1_pw', SHARED_KEY='hong_pw_v1', SEM_KEY='hong_sem_v1';   /* SEM_KEY 학기 교사 코드 — 도구 공용(학기 끝나면 저절로 안 맞음) */
 const b64 = x => Uint8Array.from(atob(x), ch=>ch.charCodeAt(0));
 const isoOf = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const mondayOf = d => { const x=new Date(d); x.setDate(x.getDate()-((x.getDay()+6)%7)); x.setHours(0,0,0,0); return x; };
 const prettyCode = s => s.length===8 ? s.slice(0,4)+' '+s.slice(4) : s;
 let LOCK_INFO = null;
+/* 교사 — 마스터 암호(시크릿 ms) 또는 학기 교사 코드(시크릿 대신 그 학기 학생 코드 표 codes) */
+const isTeacherInfo = i => !!(i && i.role==='teacher' && (i.ms || i.codes));
+const weekNow = () => { if(!isTeacherInfo(LOCK_INFO)) return Promise.resolve(null); const mon=mondayOf(new Date());
+  return LOCK_INFO.ms ? weekCode(LOCK_INFO.ms, mon) : Promise.resolve(LOCK_INFO.codes[isoOf(mon)] || null); };
+window.__weekCodeNow = weekNow;
 
 /* 감싼 키들을 훑어 맞는 것을 찾습니다. salt 를 공유하므로 PBKDF2 는 딱 1회 돕니다. */
 async function findKey(kek, keys){
@@ -1153,12 +1158,14 @@ async function unlockBank(pw, quiet){
     try{
       localStorage.setItem(LOCK_KEY, pw);
       if(!info.exp) localStorage.setItem(SHARED_KEY, pw);   /* 만료되는 코드는 공용에 넣지 않습니다 */
+      else if(info.role==='teacher' && info.sem) localStorage.setItem(SEM_KEY, pw);   /* 학기 교사 코드는 따로 — 한 번 넣으면 그 학기 동안 모든 도구가 교사로 */
     }catch(e){}
 
     let extra = '';
-    if(!quiet && info.role==='teacher' && info.ms){
-      const cd = await weekCode(info.ms, mondayOf(new Date()));
-      extra = '<br><b style="color:var(--pu)">이번 주 학생 코드 — ' + prettyCode(cd) + '</b>';
+    if(!quiet && isTeacherInfo(info)){
+      const cd = await weekNow();
+      extra = '<br><b style="color:var(--pu)">이번 주 학생 코드 — ' + (cd ? prettyCode(cd) : '–') + '</b>'
+        + (info.sem ? '<br><span style="color:var(--dim)">' + info.sem + '학기 교사 코드로 열었어요</span>' : '');
     }
     say('✅ 개념 '+LEARN.length+'개 · 문항 '+QUESTIONS.length+'개가 열렸어요!' + extra, 'ok');
     boot();
@@ -1170,6 +1177,7 @@ async function unlockBank(pw, quiet){
     else if(m==='NOTYET') say('아직 쓸 수 없는 코드예요. '+e.when+'부터 쓸 수 있어요.','bad');
     else                  say('코드가 맞지 않아요.','bad');
     try{ localStorage.removeItem(LOCK_KEY); }catch(_){}     /* 공용 키는 건드리지 않습니다 */
+    try{ if(m==='EXPIRED' && localStorage.getItem(SEM_KEY)===pw) localStorage.removeItem(SEM_KEY); }catch(_){}   /* 끝난 학기 교사 코드는 어느 도구에서나 끝난 것 */
     return false;
   }
 }
@@ -1192,9 +1200,8 @@ fetch('bank.enc',{cache:'no-store'}).then(r=>r.json())
 
 (function(){
   try{
-    const a = localStorage.getItem(LOCK_KEY), b = localStorage.getItem(SHARED_KEY), t = [];
-    if(a) t.push(a);
-    if(b && b!==a) t.push(b);
+    const t = [];
+    [LOCK_KEY, SHARED_KEY, SEM_KEY].forEach(k=>{ const v=localStorage.getItem(k); if(v && t.indexOf(v)<0) t.push(v); });
     (function nextTry(i){
       if(i>=t.length) return;
       unlockBank(t[i], true).then(ok=>{ if(!ok) nextTry(i+1); });
