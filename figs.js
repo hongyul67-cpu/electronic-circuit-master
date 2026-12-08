@@ -1818,7 +1818,7 @@ var FIGS = (function () {
       var s = '', X0 = 70, Y0 = 214, U = 10.5, vin = 11.4;
       s += axes(X0, Y0, 464, 30, '', '');
       [0, 4, 8, 12, 15].forEach(function (v) { s += t(X0 - 8, Y0 - v * U, String(v), { a: 'e', size: 12, c: C.sub }); });
-      s += line(X0, Y0 - vin * U, 456, Y0 - vin * U, { w: 2, c: C.green, dash: '7 5' }) + t(456, Y0 - vin * U - 14, '입력 전압', { a: 'e', size: 13, b: 1, c: C.green });
+      s += line(X0, Y0 - vin * U, 456, Y0 - vin * U, { w: 2, c: C.green, dash: '7 5' }) + t(X0 + 8, Y0 - vin * U - 12, '입력 전압', { size: 13, b: 1, c: C.green });   /* 오른쪽 끝은 결과 상자가 덮어서 왼쪽에 */
       var steps = [['1000', 8, true], ['1100', 12, false], ['1010', 10, true], ['1011', 11, true]], p = [[X0, Y0]];
       steps.forEach(function (q, i) {
         var x = 110 + i * 86, y = Y0 - q[1] * U;
