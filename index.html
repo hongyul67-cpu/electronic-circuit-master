@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>전자회로 마스터</title>
-<meta name="description" content="디지털 논리 회로 Ⅰ~Ⅶ단원 배우기 · 게이트 게임 · 종합시험">
+<meta name="description" content="전자 회로 Ⅰ~Ⅷ단원(2022 개정) 배우기 · 게임 · 종합시험">
 <!-- 수업용 「모두 같은 문제」 — 다른 공용 스크립트보다 먼저 -->
 <script src="https://hongyul67-cpu.github.io/links/fixorder.js"></script>
 <style>
@@ -147,7 +147,7 @@ td.ycell.bad button{color:var(--no)}
 }
 </style>
 </head>
-<body data-build="fcf0b2ea">
+<body data-build="4ccfe453">
 
 <!-- 게이트 기호 — 직접 그린 SVG (외부 이미지는 언젠가 깨집니다) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -334,14 +334,15 @@ function renderLearn(v){
 /* ══════════════════ 문제 풀이 ══════════════════
    연습 : 고르는 즉시 정답·해설 공개, 점수 실시간, 연출 있음
    종합 : 아무것도 알려주지 않음, 점수 감춤, 연출 없음 (규약 2) */
-/* 범위 —  Ⅴ~Ⅶ단원을 늘리면서 무작위로 뽑으면 지필평가 범위(Ⅰ~Ⅳ) 밖 문항이
+/* 범위 —  (2022 개정 8단원으로 다시 묶음, 2026-12-09)
+   Ⅴ~Ⅶ단원을 늘리면서 무작위로 뽑으면 지필평가 범위(Ⅰ~Ⅳ) 밖 문항이
    절반 넘게 나오게 되었다. 그래서 시작 전에 범위를 고르게 한다. 기본은 시험 범위. */
 const SCOPES = [
-  { id:'all',  name:'전 단원 Ⅰ~Ⅶ',                     has:q => true },
-  { id:'base', name:'Ⅰ~Ⅲ 소자 · 전원 · 증폭',            has:q => ['Ⅰ','Ⅱ','Ⅲ'].includes(q.u) },
-  { id:'app',  name:'Ⅳ~Ⅶ 발진 · 변복조 · 인터페이스 · 변환', has:q => ['Ⅳ','Ⅴ','Ⅵ','Ⅶ'].includes(q.u) },
+  { id:'all',  name:'전 단원 Ⅰ~Ⅷ',                     has:q => true },
+  { id:'base', name:'Ⅰ~Ⅳ 반도체 · 소자 · 전원 · 증폭',     has:q => ['Ⅰ','Ⅱ','Ⅲ','Ⅳ'].includes(q.u) },
+  { id:'app',  name:'Ⅴ~Ⅷ 발진 · 변복조 · 인터페이스 · 변환', has:q => ['Ⅴ','Ⅵ','Ⅶ','Ⅷ'].includes(q.u) },
 ];
-const UNITS = ['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ'];
+const UNITS = ['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ','Ⅷ'];
 function scopeFilter(id){
   const s = SCOPES.find(x=>x.id===id);
   if(s) return s.has;
@@ -357,11 +358,14 @@ function inScope(id){ return QUESTIONS.filter(scopeFilter(id)); }
 function startQuiz(v, mode){
   const n = mode==='exam' ? CFG.examN : CFG.practiceN;
   const part = mode==='exam' ? '종합시험' : '연습';
+  /* 종합시험은 2022 교과서에 없는 내용(x22: UJT · SCR · 슈밋 트리거 · IC 제조/집적도) 문항을 뺀다 — 연습에는 그대로 */
+  const pick = id => inScope(id).filter(q => mode!=='exam' || !q.x22);
   if(!QUESTIONS.length){ v.appendChild(el('<div class="empty">문항이 아직 없습니다.</div>')); return; }
 
   const c = el('<div class="card">'
     + '<h3>'+(mode==='exam'?'🏁 종합시험 '+n+'문항':'✏️ 연습 '+n+'문항')+'</h3>'
     + '<div class="muted">어느 범위에서 낼지 고르세요. 다음에도 이 범위가 기억됩니다.</div>'
+    + (mode==='exam' ? '<div class="muted">📘 2022 교과서에 없는 내용(UJT · SCR · 슈밋 트리거 · IC 제조 공정 등)의 문항은 종합시험에서 뺍니다.</div>' : '')
     + '<div class="units" id="scChips" style="margin-top:12px"></div>'
     + '<div class="row" style="margin-top:6px">'
     + '<button class="btn btn-primary" id="scGo"></button>'
@@ -373,13 +377,13 @@ function startQuiz(v, mode){
   function paint(){
     chips.innerHTML = '';
     SCOPES.concat(UNITS.map(u=>({id:u, name:u+'단원'}))).forEach(o=>{
-      const cnt = inScope(o.id).length;
+      const cnt = pick(o.id).length;
       const b = el('<button class="unit'+(ST.scope===o.id?' on':'')+'">'+o.name
         + ' <span style="opacity:.75">'+cnt+'</span></button>');
       b.onclick = ()=>{ ST.scope=o.id; save(); paint(); };
       chips.appendChild(b);
     });
-    const cnt = inScope(ST.scope).length;
+    const cnt = pick(ST.scope).length;
     go.textContent = '시작하기 →';
     go.disabled = cnt===0;
     msg.textContent = cnt===0 ? '이 범위에는 문항이 없습니다.'
@@ -389,7 +393,7 @@ function startQuiz(v, mode){
   paint();
 
   go.onclick = ()=>{
-    const pool = inScope(ST.scope);
+    const pool = pick(ST.scope);
     if(!pool.length) return;
     quiz = { mode, i:0, correct:0, picks:[], scope:ST.scope,
              list: shuffle(pool.slice()).slice(0, Math.min(n, pool.length)),
@@ -470,7 +474,8 @@ function finish(v){
   const pct = Math.round(quiz.correct / n * 100);
   const sec = Math.round((Date.now() - quiz.startTime)/1000);
   const tag = quiz.scope==='exam' ? 'Ⅰ~Ⅳ단원'
-            : quiz.scope==='app'  ? 'Ⅴ~Ⅶ단원'
+            : quiz.scope==='base' ? 'Ⅰ~Ⅳ단원'
+            : quiz.scope==='app'  ? 'Ⅴ~Ⅷ단원'
             : quiz.scope==='all'  ? '전 단원' : quiz.scope+'단원';
   const part = (quiz.mode==='exam' ? '종합시험' : '연습') + ' ' + tag;
 
@@ -762,7 +767,7 @@ function openBoard(){
              run:{ kind:'lesson', deck:u.idx.map(function(i){ return ALL[i]; }) } };
   });
   menu.push({ icon:'📚', wide:true, title:'전체 이어서 (' + ALL.length + '장)',
-              desc:'Ⅰ단원부터 Ⅶ단원까지 순서대로 진행합니다.',
+              desc:'Ⅰ단원부터 Ⅷ단원까지 순서대로 진행합니다.',
               run:{ kind:'lesson', deck:ALL } });
   menu.push({ icon:'⬜', wide:true, title:'빈 칠판',
               desc:'슬라이드 없이 판서만. 회로도를 직접 그려 설명할 때.',

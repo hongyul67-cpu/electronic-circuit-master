@@ -808,12 +808,12 @@ var FIGS = (function () {
     } },
 
   'bias-4': {
-    cap: '바이어스 4가지 — 저항을 어디에 다느냐가 다르다. 가장 널리 쓰는 것은 전압 분배 바이어스',
+    cap: '바이어스 4가지 — 저항을 어디에 다느냐가 다르다. 가장 널리 쓰는 것은 전압 분배 바이어스 (2022 교과서는 이미터 귀환 바이어스까지 5가지)',
     draw: function () {
       var s = line(240, 10, 240, 370, { c: C.edge, w: 1.2 }) + line(10, 190, 470, 190, { c: C.edge, w: 1.2 });
       function cell(ox, oy, k) {
         var o = '', x = ox + 120, y = oy + 104, B = [x - 22, y], Cc = [x + 14, y - 34], E = [x + 14, y + 34];
-        var title = ['고정 바이어스', '이미터 바이어스', '전압 분배 바이어스', '컬렉터 되먹임 바이어스'][k];
+        var title = ['베이스(고정) 바이어스', '이미터 바이어스', '전압 분배 바이어스', '컬렉터 귀환 바이어스'][k];
         var note = ['온도에 민감', '± 전원 2개', '가장 널리 씀', '매우 안정'][k];
         o += t(ox + 14, oy + 16, title, { b: 1, size: 15, c: k === 2 ? C.blue : C.ink, ans: k === 2 });
         o += line(ox + 40, oy + 36, ox + 200, oy + 36, { w: 2.4 }) + tx(ox + 204, oy + 36, '+V_{CC}', { size: 13, b: 1 });
@@ -827,7 +827,7 @@ var FIGS = (function () {
           tx(ox + 46, oy + 70, 'R_1', { size: 13, b: 1, a: 'e' }) + tx(ox + 46, y + 25, 'R_2', { size: 13, b: 1, a: 'e' }) +
           res(E[0], E[1], E[0], E[1] + 34) + gnd(E[0], E[1] + 34) + tx(E[0] + 14, E[1] + 18, 'R_E', { size: 13, b: 1 });
         if (k === 3) o += dot(Cc[0], Cc[1] - 4) + wire([[Cc[0], Cc[1] - 4], [ox + 52, Cc[1] - 4], [ox + 52, y]]) + res(ox + 52, y, B[0], B[1]) + tx(ox + 70, y + 20, 'R_B', { size: 13, b: 1, a: 'm' }) +
-          wire([[E[0], E[1]], [E[0], E[1] + 8]]) + gnd(E[0], E[1] + 8) + t(ox + 70, oy + 58, '되먹임', { size: 13, c: C.orange, b: 1, a: 'm' });
+          wire([[E[0], E[1]], [E[0], E[1] + 8]]) + gnd(E[0], E[1] + 8) + t(ox + 70, oy + 58, '귀환', { size: 13, c: C.orange, b: 1, a: 'm' });
         return o;
       }
       s += cell(0, 0, 0) + cell(240, 0, 1) + cell(0, 186, 2) + cell(240, 186, 3);
@@ -980,7 +980,7 @@ var FIGS = (function () {
     } },
 
   'opamp-bode': {
-    cap: '이득-주파수 — 되먹임 없는 이득(AOL)은 차단 주파수 fC 에서 3 dB 줄고, fT 에서 1(0 dB)이 된다',
+    cap: '이득-주파수 — 귀환 없는 이득(AOL)은 차단 주파수 fC 에서 3 dB 줄고, fT 에서 1(0 dB)이 된다',
     draw: function () {
       var s = axes(60, 214, 460, 30, 'f', '이득 [dB]') + t(280, 238, '주파수 (로그 눈금)', { a: 'm', size: 13, c: C.sub });
       var p = [];
@@ -1041,15 +1041,15 @@ var FIGS = (function () {
   /* ═════════════ Ⅳ. 발진 회로 및 펄스 회로 ═════════════ */
 
   'osc-loop': {
-    cap: '발진 — 입력 없이 직류 전원만으로, 증폭기 A 와 되먹임 β 가 고리를 이뤄 교류를 스스로 만든다',
+    cap: '발진 — 입력 없이 직류 전원만으로, 증폭기 A 와 귀환 β 가 고리를 이뤄 교류를 스스로 만든다',
     draw: function () {
       var s = amp(62, 92, 172, '증폭기 A', { h: 36, size: 14, ans: 1 });
       s += arrow(150, 34, 150, 82, { c: C.red, w: 2.2, head: 9 }) + t(150, 22, '직류 전원', { a: 'm', size: 13, b: 1, c: C.red, ans: 1 });
       s += wire([[172, 92], [224, 92]]) + dot(206, 92) + arrow(224, 92, 246, 92, { head: 9 }) + t(236, 72, '출력', { a: 'm', size: 13, b: 1 });
-      s += box(88, 150, 90, 40, { fill: C.greenL, c: C.green, label: '되먹임 β', size: 14, ans: 1 });
+      s += box(88, 150, 90, 40, { fill: C.greenL, c: C.green, label: '귀환 β', size: 14, ans: 1 });
       s += route([[206, 92], [206, 170], [178, 170]], { c: C.green, head: 9 }) + route([[88, 170], [30, 170], [30, 92], [60, 92]], { c: C.green, head: 9 });
       s += cross(26, 36, 6) + t(38, 36, '외부 입력 없음', { size: 13, b: 1, c: C.red, ans: 1 });
-      s += t(118, 212, '되먹임 위상차 0° (동위상)', { a: 'm', size: 13, b: 1, c: C.green });
+      s += t(118, 212, '귀환 위상차 0° (동위상)', { a: 'm', size: 13, b: 1, c: C.green });
       var X0 = 264, X1 = 466, y0 = 120;
       s += line(X0, y0, X1, y0, { w: 1, c: C.line });
       s += plot(function (u) { var a = Math.min(1, 0.06 * Math.exp(u * 7)); return a * sin(u, 9); }, X0, X1, y0, 58, { c: C.blue, w: 2, n: 500 });
@@ -1074,7 +1074,7 @@ var FIGS = (function () {
       s += wire([[352, 100], [380, 100], [380, 40], [18, 40], [18, 100], [30, 100]]) + dot(380, 100);
       s += t(318, 146, '180°', { a: 'm', b: 1, size: 14, c: C.orange }) + t(318, 164, '반전 증폭', { a: 'm', size: 13, c: C.sub, ans: 1 });
       s += t(424, 80, '180°', { a: 'm', b: 1, c: C.orange }) + t(424, 102, '+ 180°', { a: 'm', b: 1, c: C.purple }) + t(424, 128, '= 0°', { a: 'm', b: 1, size: 17, c: C.green, ans: 1 });
-      s += t(140, 24, '되먹임 — CR 3단', { a: 'm', size: 13, b: 1, c: C.purple });
+      s += t(140, 24, '귀환 — CR 3단', { a: 'm', size: 13, b: 1, c: C.purple });
       s += t(240, 222, 'f = 1 / (2π√6 RC)', { a: 'm', b: 1, size: 16, ans: 1 });
       return F.svg(480, 240, s);
     } },
@@ -1095,7 +1095,7 @@ var FIGS = (function () {
     } },
 
   'lc-osc': {
-    cap: 'LC 발진 — 되먹임 3자리(Z1·Z2·Z3)에 무엇을 넣느냐로 이름이 갈린다. 콜피츠는 C 가 둘, 하틀리는 L 이 둘',
+    cap: 'LC 발진 — 귀환 3자리(Z1·Z2·Z3)에 무엇을 넣느냐로 이름이 갈린다. 콜피츠는 C 가 둘, 하틀리는 L 이 둘',
     draw: function () {
       var s = '';
       function cell(cx, colp) {
@@ -1110,7 +1110,7 @@ var FIGS = (function () {
         return o;
       }
       s += cell(120, true) + cell(360, false) + line(240, 14, 240, 200, { c: C.edge, w: 1.2 });
-      s += t(240, 226, '증폭기 180° + 되먹임 180° → 위상차 0°', { a: 'm', size: 13, c: C.sub });
+      s += t(240, 226, '증폭기 180° + 귀환 180° → 위상차 0°', { a: 'm', size: 13, c: C.sub });
       return F.svg(480, 242, s);
     } },
 
@@ -1442,7 +1442,7 @@ var FIGS = (function () {
       s += arrow(196, 73, 234, 73, { head: 9 }) + wire([[346, 73], [380, 73]]) + dot(380, 73) + arrow(380, 73, 456, 73, { head: 9, c: C.green, w: 2.4 });
       s += t(456, 54, '복조 출력', { a: 'e', size: 13, b: 1, c: C.green });
       s += F.route([[380, 73], [380, 161], [348, 161]], { head: 9 }) + F.route([[236, 161], [138, 161], [138, 100]], { head: 9 });
-      s += t(390, 118, '오차 전압', { size: 13, c: C.sub }) + t(138, 204, '되먹임 — VCO 가 입력을 따라감', { size: 13, c: C.sub });
+      s += t(390, 118, '오차 전압', { size: 13, c: C.sub }) + t(138, 204, '귀환 — VCO 가 입력을 따라감', { size: 13, c: C.sub });
       return F.svg(480, 220, s);
     } },
 
