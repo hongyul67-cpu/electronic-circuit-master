@@ -147,7 +147,7 @@ td.ycell.bad button{color:var(--no)}
 }
 </style>
 </head>
-<body data-build="b4a9f2c0">
+<body data-build="06371ec0">
 
 <!-- 게이트 기호 — 직접 그린 SVG (외부 이미지는 언젠가 깨집니다) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -724,12 +724,21 @@ function buildLesson(){
      board-pro.js 는 모든 도구가 함께 쓰는 파일이라 고치지 않는다. */
   var WRAP = '<span style="display:block;color:#dbe7f5;text-align:center;'
            + 'width:100%;max-width:660px;margin:0 auto">';
+  /* 그림·캡션 글자에 그 장 빈칸({{답}})이 있으면 빈칸을 다 열 때까지 흐림으로 감싼다(12-09) — 띄어쓰기·기호는 빼고 견준다 */
+  var norm = function(x){ return String(x).replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/[\s·,()\[\]~\-–—→\/:.「」]+/g,''); };
+  var leak = function(txt, pts){
+    var T = norm(txt), re = /\{\{([^}]+)\}\}/g, m, all = (pts||[]).join(' ');
+    while((m = re.exec(all))){ var A = norm(m[1]); if(A && T.indexOf(A) >= 0) return true; }
+    return false;
+  };
   return LESSON_RAW.map(function(s){
     var o = {}; for(var k in s) o[k] = s[k];
+    if(o.cap && leak(o.cap, o.pts)) o.cap = '<span class="gi-veil">' + o.cap + '</span>';
     var g = s.sym ? sym(s.sym) : (s.wv ? wave(s.wv) : null);
     if(g) o.svg = WRAP + g + '</span>';
     /* figs.js 그림 — 배우기와 같은 그림. 빈칸·퀴즈 답이 되는 글자는 ? 로 가린다 */
     else if(s.fig && window.FIG && FIG.has(s.fig)) o.svg = FIG.svgOf(s.fig, {labels:false});
+    if(o.svg && leak(o.svg, o.pts)) o.svg = '<div class="gi-vw"><div class="gi-veil">' + o.svg + '</div></div>';
     return o;
   });
 }
@@ -1217,6 +1226,16 @@ fetch('bank.enc',{cache:'no-store'}).then(r=>r.json())
 
 <!-- 공용 위젯 — 순서 그대로 두세요 (규약 1 · 3 · 3-1) -->
 <!-- 수업 슬라이드 화면 — links 의 공용 파일. 저장소에 사본을 두지 않는다 -->
+<style>
+/* 수업 슬라이드 정답 유출 막기(12-09) — 그림·캡션 글자에 그 장의 빈칸 답이 있으면 빈칸을 다 열 때까지 흐리게 가린다.
+   공업일반 · 재료기호 · 기계제도 기호 · 용접기호와 같은 방식. 빈칸(.bp-bl)이 하나라도 닫혀 있으면 흐림 — 열리는 대로 CSS 가 알아서 걷는다. 크게 보기 창(#bp-zin)도 같다. */
+.gi-vw{position:relative}
+.gi-veil{transition:filter .35s,opacity .35s}
+span.gi-veil{display:inline-block}
+#bp-in:has(.bp-bl:not(.on)) .gi-veil,#bp-zin:has(.bp-bl:not(.on)) .gi-veil{filter:blur(9px) grayscale(.3);opacity:.75}
+.gi-vw::after{content:"🔒 빈칸을 다 열면 그림이 보여요";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#2b2f3a;border:2px solid #c9d3ea;border-radius:12px;padding:.35em .9em;font-size:clamp(12px,1.1vw,20px);font-weight:700;white-space:nowrap;pointer-events:none;display:none}
+#bp-in:has(.bp-bl:not(.on)) .gi-vw::after,#bp-zin:has(.bp-bl:not(.on)) .gi-vw::after{display:block}
+</style>
 <script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/collector.js"  data-tool="전자회로 마스터"></script>
 <script src="https://hongyul67-cpu.github.io/links/fx.js"></script>
