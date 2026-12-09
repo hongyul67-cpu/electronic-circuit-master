@@ -731,9 +731,23 @@ function buildLesson(){
     while((m = re.exec(all))){ var A = norm(m[1]); if(A && T.indexOf(A) >= 0) return true; }
     return false;
   };
+  /* 발문·퀴즈·해설 글이 그 장 빈칸 답을 말하면 빈칸을 다 열 때까지 흐림. 퀴즈는 문제·보기·해설을 한꺼번에 */
+  var QLOCK = function(w){ return '<span class="gi-qlock">🔒 빈칸을 다 열면 '+w+'가 보여요</span>'; };
+  var VW = function(x){ return '<span class="gi-veil">'+x+'</span>'; };
+  var qveil = function(s){
+    if(s._qv) return; s._qv = 1;
+    var lk = function(t){ return t != null && t !== '' && leak(t, s.pts); };
+    if(lk(s.ask)) s.ask = QLOCK('발문') + VW(s.ask);
+    if(s.ansq && (lk(s.ansq) || (s.anso||[]).some(lk) || lk(s.anse))){
+      s.ansq = QLOCK('퀴즈') + VW(s.ansq);
+      s.anso = (s.anso||[]).map(VW);
+      if(s.anse) s.anse = VW(s.anse);
+    } else if(!s.ansq && lk(s.anse)) s.anse = VW(s.anse);
+  };
   return LESSON_RAW.map(function(s){
     var o = {}; for(var k in s) o[k] = s[k];
     if(o.cap && leak(o.cap, o.pts)) o.cap = '<span class="gi-veil">' + o.cap + '</span>';
+    qveil(o);
     var g = s.sym ? sym(s.sym) : (s.wv ? wave(s.wv) : null);
     if(g) o.svg = WRAP + g + '</span>';
     /* figs.js 그림 — 배우기와 같은 그림. 빈칸·퀴즈 답이 되는 글자는 ? 로 가린다 */
@@ -1235,6 +1249,10 @@ span.gi-veil{display:inline-block}
 #bp-in:has(.bp-bl:not(.on)) .gi-veil,#bp-zin:has(.bp-bl:not(.on)) .gi-veil{filter:blur(9px) grayscale(.3);opacity:.75}
 .gi-vw::after{content:"🔒 빈칸을 다 열면 그림이 보여요";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#2b2f3a;border:2px solid #c9d3ea;border-radius:12px;padding:.35em .9em;font-size:clamp(12px,1.1vw,20px);font-weight:700;white-space:nowrap;pointer-events:none;display:none}
 #bp-in:has(.bp-bl:not(.on)) .gi-vw::after,#bp-zin:has(.bp-bl:not(.on)) .gi-vw::after{display:block}
+/* 발문·퀴즈 글이 빈칸 답을 말하면 퀴즈 통째로(문제·보기·해설) 흐림 — 보기 하나만 흐리면 그게 정답 힌트가 된다(12-09) */
+.gi-qlock{display:none;font-size:.78em;font-weight:700;background:#fff;color:#2b2f3a;border:2px solid #c9d3ea;border-radius:10px;padding:.05em .6em;margin-right:.45em;vertical-align:middle}
+#bp-in:has(.bp-bl:not(.on)) .gi-qlock,#bp-zin:has(.bp-bl:not(.on)) .gi-qlock{display:inline-block}
+.ps-root .gi-qlock{display:none!important}
 </style>
 <script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/collector.js"  data-tool="전자회로 마스터"></script>
