@@ -723,12 +723,8 @@ function wave(kind){
    그림은 여기서 sym()·wave() 를 불러 그때그때 만든다 —
    암호문 안에 SVG 를 통째로 넣지 않아도 되고, 게임과 같은 그림을 쓴다. */
 function buildLesson(){
-  /* board-pro.js 의 그림칸(.bp-fig)은 어두운 판이고, sym()·wave() 는 currentColor 로 그린다.
-     여기서 색을 정해 주지 않으면 본체 페이지의 어두운 글자색을 물려받아
-     어두운 판에 어두운 선이 되어 안 보인다. 그래서 밝은 색을 입힌다.
-     (v1 뷰어일 때는 반대로 흰 판이라 어두운 색을 입혔었다.)
-     board-pro.js 는 모든 도구가 함께 쓰는 파일이라 고치지 않는다. */
-  var WRAP = '<span style="display:block;color:#dbe7f5;text-align:center;'
+  /* 기호와 파형은 흰 전자칠판·PC 활동지·인쇄 용지에서 같은 진한 선으로 읽는다. */
+  var WRAP = '<span style="display:block;color:#163947;text-align:center;'
            + 'width:100%;max-width:660px;margin:0 auto">';
   /* 그림·캡션 글자에 그 장 빈칸({{답}})이 있으면 빈칸을 다 열 때까지 흐림으로 감싼다(12-09) — 띄어쓰기·기호는 빼고 견준다 */
   var norm = function(x){ return String(x).replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').replace(/[\s·,()\[\]~\-–—→\/:.「」]+/g,''); };
@@ -750,8 +746,24 @@ function buildLesson(){
       if(s.anse) s.anse = VW(s.anse);
     } else if(!s.ansq && lk(s.anse)) s.anse = VW(s.anse);
   };
+  const unitHelp={
+    'Ⅰ':'도체·절연체·반도체를 비교할 때 이동할 수 있는 전하나 에너지 띠를 그림에서 짚는다.',
+    'Ⅱ':'기호의 단자 이름과 방향을 먼저 읽고 어느 방향에서 전류가 흐르는지 표시한다.',
+    'Ⅲ':'교류 입력부터 정류·평활·정전압을 거쳐 출력에 이르는 동안 파형의 어느 부분이 달라지는지 본다.',
+    'Ⅳ':'입력과 출력의 기준점·단위를 표시한 뒤 진폭과 위상 가운데 무엇을 비교했는지 말한다.',
+    'Ⅴ':'파형의 가로축에서 반복되는 한 주기를 찾고 변화가 시작되는 시각과 끝나는 시각을 짚는다.',
+    'Ⅵ':'정보 신호에 따라 반송파의 진폭·주파수·위상 중 무엇이 달라지는지 두 구간을 골라 비교한다.',
+    'Ⅶ':'외부 입력을 받는 쪽과 부하를 구동하는 출력 쪽을 나눈 뒤 결합 소자의 역할을 설명한다.',
+    'Ⅷ':'연속값과 디지털 코드를 양쪽에 쓰고 어느 방향으로 바뀌는 회로인지 확인한다.'
+  };
+  const apply=(label,path)=>({label:'다음 적용 · '+label,url:new URL(path,location.href).href});
   return LESSON_RAW.map(function(s){
     var o = {}; for(var k in s) o[k] = s[k];
+    o.materials=[{label:'단원 보충',note:unitHelp[s.u]}];
+    if (s.sym && /다이오드/.test(s.t)) o.materials.push(apply('표시등의 방향과 기호','component-map.html?w=4#slides'));
+    if (s.u==='Ⅴ' && /시상수/.test(s.t)) o.materials.push(apply('충전 곡선에서 시간 읽기','output-predict.html?w=11#slides'));
+    if (s.u==='Ⅶ' && /풀업/.test(s.t)) o.materials.push(apply('분압 모형의 기준점 찾기','output-predict.html?w=6#slides'));
+    if (s.u==='Ⅳ' && /전압|증폭률/.test(s.t)) o.materials.push(apply('다른 회로에서 입력과 출력 비교','circuit-revision.html?w=12#slides'));
     if(o.cap && leak(o.cap, o.pts)) o.cap = '<span class="gi-veil">' + o.cap + '</span>';
     qveil(o);
     var g = s.sym ? sym(s.sym) : (s.wv ? wave(s.wv) : null);
@@ -1216,11 +1228,16 @@ async function unlockBank(pw, quiet){
   }
 }
 
+let linkedClassOpened=false;
 function boot(){
   $('#app').hidden = false;
   $('#hdSub').textContent = '개념 '+LEARN.length+' · 문항 '+QUESTIONS.length
     + (window.FixOrder && FixOrder.on ? ' · 수업용 고정 순서' : '');
-  render('learn');
+  const address=new URLSearchParams(location.search);
+  if (address.has('bp-slide') || address.has('bp-sheet')) {
+    if (linkedClassOpened) return;
+    linkedClassOpened=true;render('board');openBoard();
+  } else render('learn');
 }
 
 $('#lockGo').onclick = ()=> unlockBank($('#lockPw').value.replace(/\s+/g,''));

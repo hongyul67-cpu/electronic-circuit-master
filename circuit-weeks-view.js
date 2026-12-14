@@ -74,7 +74,44 @@
     const t = head.textContent, x = extra.get(t);
     still.hidden = !!x; box.hidden = !x; box.innerHTML = x ? (x.f || '') + (x.x || '') : '';
     const r = range(t); if (r) setWeek(Math.min(Math.max(r[0], a), b));
+    mountActivity();
   }
+  let activityReady=false;
+  function mountActivity(){
+    if (!activityReady || !slides.isConnected) return;
+    const current=deck.findIndex(row=>row[0]===head.textContent);
+    if (current<0) return;
+    const old=slides.querySelector('.slide-activity-nav');
+    if (old) old.remove();
+    const part=current+1, week=(range(head.textContent)||[a])[0];
+    const address=new URL(location.href);
+    address.searchParams.delete('w');address.searchParams.delete('activity');
+    address.searchParams.set('part',String(part));address.hash='slides';
+    const file=location.pathname.split('/').pop();
+    const makeLink=(label,path)=>({label,url:new URL(path,location.href).href});
+    const visual=extra.has(head.textContent)?box:still;
+    window.SlideActivity.mount({
+      key:'electronics/'+file+'/'+head.textContent,current:true,url:address.href,
+      title:head.textContent,source:[slides.querySelector('.slide'),visual],
+      questions:[el('ask').textContent,'짝은 같은 그림의 부품 기호·노드·단위 중 답의 근거가 된 곳을 가리키고 그 뜻을 적으세요.'],
+      items:[
+        {label:'단원 보충',note:['기호의 양 끝이 어느 노드에 연결되는지 먼저 짚고 전류가 흐를 길을 설명한다.','출력 전압을 읽기 전에 측정 위치와 기준점을 짚고 비교할 한 가지 입력만 바꾼다.','원래 예상과 관찰을 나란히 놓고 측정 위치·단위·시각이 맞는 근거로만 설명을 고친다.'][m-1]},
+        makeLink('같은 모듈 보충 유인물','handout/m'+m+'-plus.html'),
+        makeLink('다음 적용 · '+week+'주 짝 실습','handout/class-w'+pad(week)+'.html#practice')
+      ],anchor:strip,where:'beforebegin'
+    });
+  }
+  function startActivity(){
+    const requested=Number(new URLSearchParams(location.search).get('part'));
+    if (Number.isInteger(requested)&&requested>=1&&requested<=deck.length) {
+      slide=requested-1;drawSlide();
+    }
+    activityReady=true;sync();
+  }
+  const script=document.createElement('script');
+  script.src=location.protocol==='file:'?'../links/slide-activity.js':'https://hongyul67-cpu.github.io/links/slide-activity.js';
+  script.onload=()=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',startActivity,{once:true}):startActivity();
+  document.head.append(script);
   new MutationObserver(sync).observe(head, {childList: true, characterData: true, subtree: true});
   const qw = parseInt(new URLSearchParams(location.search).get('w'), 10);
   setWeek(qw >= a && qw <= b ? qw : a);
