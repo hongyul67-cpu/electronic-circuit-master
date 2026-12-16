@@ -11,13 +11,18 @@
   const [m, a, b] = MOD, weeks = [];
   for (let w = a; w <= b; w++) weeks.push(w);
   const pad = w => String(w).padStart(2, '0');
-  const range = t => { const r = t.match(/^(\d+)(?:\s*~\s*(\d+))?주/); return r ? [+r[1], +(r[2] || r[1])] : null; };
+  // 11주 도입은 기존 13장 주소를 보존하고, 주차 링크는 그래프를 읽는 14장부터 연다.
+  const intro='도입 · 시간에 따라 바뀌는 출력';
+  const range = t => { if(t===intro) return [11,11]; const r = t.match(/^(\d+)(?:\s*~\s*(\d+))?주/); return r ? [+r[1], +(r[2] || r[1])] : null; };
 
   const extra = new Map(), deck = [], placed = new Set();
   const put = w => { if (placed.has(w) || !W.slides[w]) return; placed.add(w); for (const x of W.slides[w]) { deck.push([x.h, x.t, x.a]); extra.set(x.h, x); } };
   for (const s of L.deck) {      // 같은 제목의 주차 장이 있으면 그림·표가 있는 주차 장으로 바꾼다
     const r = range(s[0]), same = r && weeks.some(w => w >= r[0] && w <= r[1] && (W.slides[w] || []).some(x => x.h === s[0]));
-    if (!same) deck.push(s);
+    if (s[0]==='11주 · 시간에 따라 바뀌는 출력' && W.slides[11]) {
+      deck.push([intro,s[1],s[2]]);
+      extra.set(intro,W.slides[11][0]);
+    } else if (!same) deck.push(s);
     if (r) for (let w = r[0]; w <= r[1]; w++) put(w);
   }
   weeks.forEach(put);
