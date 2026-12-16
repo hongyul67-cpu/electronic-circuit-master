@@ -206,7 +206,7 @@ var FIGS = (function () {
   /* ═════════════ Ⅰ. 반도체 소자와 집적 회로 ═════════════ */
 
   atom: {
-    cap: '원자 — 가장 바깥 궤도(가전자대)의 가전자는 힘이 약해 에너지를 받으면 자유 전자가 된다',
+    cap: '원자 — 최외각 전자껍질에 가전자가 있다. 고체의 가전자대는 에너지 띠를 가리킨다',
     draw: function () {
       var cx = 150, cy = 150, s = '';
       s += ring(cx, cy, 108, { fill: 'none', c: C.blue, w: 2.4 }) + ring(cx, cy, 72, { fill: 'none', c: C.line, w: 1.4 }) +
@@ -223,7 +223,7 @@ var FIGS = (function () {
       s += t(300, 92, '에너지를 받아\n궤도를 벗어남', { size: 13, c: C.orange });
       s += callout(cx + 40, cy, 300, 138, '속박 전자', { ans: 1 });
       s += callout(cx + 16, cy + 10, 300, 172, '원자핵 (+)', { ans: 1 });
-      s += callout(cx + 101.5, cy + 37, 300, 208, '가전자대 (가장 바깥 궤도)', { c: C.blue, tc: C.blue });
+      s += callout(cx + 101.5, cy + 37, 300, 208, '최외각 전자껍질', { c: C.blue, tc: C.blue });
       s += callout(cx + 54, cy + 93.5, 300, 250, '가전자', { c: C.blue, tc: C.blue, b: 1, ans: 1 });
       return F.svg(480, 290, s);
     } },
@@ -934,7 +934,7 @@ var FIGS = (function () {
         s += line(x0, base - 100 * q[k], x0 + 140, base - 100 * q[k], { w: 1.2, c: C.purple, dash: '5 4' }) + t(x0 + 142, base - 100 * q[k], 'Q', { size: 13, b: 1, c: C.purple });
         s += plot(fns[k], x0 + 2, x0 + 136, base, 100, { c: col[k], w: 2.6 });
         s += t(x0 + 70, 176, ['전 주기 360°', '반주기 180°', '180° 미만'][k], { a: 'm', size: 14, b: 1, ans: 1 });
-        s += t(x0 + 70, 198, ['최대 효율 25%', '최대 효율 79%', '효율 가장 높음'][k], { a: 'm', size: 13, ans: 1 });
+        s += t(x0 + 70, 198, ['저항 부하 최대 25%', '최대 효율 79%', '효율 가장 높음'][k], { a: 'm', size: 13, ans: 1 });
         s += t(x0 + 70, 218, ['왜곡 거의 없음', '푸시풀로 씀', '왜곡 심함'][k], { a: 'm', size: 13, c: C.sub, ans: 1 });
       });
       return F.svg(480, 232, s);

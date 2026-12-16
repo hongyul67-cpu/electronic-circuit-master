@@ -231,7 +231,7 @@ td.ycell.bad button{color:var(--no)}
 
 <!-- 그림 — 그리는 도구(fig.js)는 links 의 공용 파일, 그림 모음(figs.js)은 이 저장소 것 -->
 <script src="https://hongyul67-cpu.github.io/links/fig.js"></script>
-<script src="figs.js"></script>
+<script src="figs.js?v=1216ec1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    전자회로 마스터
@@ -767,6 +767,7 @@ function buildLesson(){
     if(o.cap && leak(o.cap, o.pts)) o.cap = '<span class="gi-veil">' + o.cap + '</span>';
     qveil(o);
     var g = s.sym ? sym(s.sym) : (s.wv ? wave(s.wv) : null);
+    if(s.drawing) g = s.drawing;
     if(g) o.svg = WRAP + g + '</span>';
     /* figs.js 그림 — 배우기와 같은 그림. 빈칸·퀴즈 답이 되는 글자는 ? 로 가린다 */
     else if(s.fig && window.FIG && FIG.has(s.fig)) o.svg = FIG.svgOf(s.fig, {labels:false});
@@ -965,7 +966,7 @@ function optionSet(ans, cands){
 function calcProblem(){
   const pick = a => a[ri(a.length)];
   const k = ri(10);
-  if(k===0){ const T=pick([4,5,8,10,20]), tw=pick([1,2,3]).valueOf()*(T/ (T>=8?4:1));
+  if(k===0){ const T=pick([4,5,8,10,20]), tw=pick([1,2,3]).valueOf()*(T>=8 ? T/4 : 1);
     const w=Math.min(tw,T-1), d=Math.round(w/T*100);
     return { q:'펄스폭 '+w+'[ms], 주기 '+T+'[ms] 인 펄스의 <b>듀티비</b>는?', a:d+'%',
       ex:'듀티비 = 펄스폭/주기 × 100 = '+w+'/'+T+' × 100 = '+d+'%',
@@ -994,12 +995,12 @@ function calcProblem(){
       mk:()=>[''+m,'−'+(m+1),''+(m+2)] };
   }
   if(k===5){ const IE=pick([1,2,2.5,5,12.5]); const re=+(25/IE).toFixed(1);
-    return { q:'직류 이미터 전류 I<sub>E</sub> = '+IE+'[mA] 일 때 <b>교류 이미터 저항</b> r<sub>e</sub>′ 는?', a:re+'[Ω]',
+    return { q:'열전압을 25 mV로 가정한다. 직류 이미터 전류 I<sub>E</sub> = '+IE+'[mA] 일 때 <b>교류 이미터 저항</b> r<sub>e</sub>′ 는?', a:re+'[Ω]',
       ex:'r<sub>e</sub>′ = 25[mV] / I<sub>E</sub> = 25 / '+IE+' = '+re+'[Ω]',
-      mk:()=>[(re*2)+'[Ω]',(+(IE*25).toFixed(1))+'[Ω]',(+(re/2).toFixed(1))+'[Ω]'] };
+      mk:()=>[+(re*2).toFixed(1)+'[Ω]',+(IE*25).toFixed(1)+'[Ω]',+(re/2).toFixed(1)+'[Ω]'] };
   }
   if(k===6){ const Vz=pick([3.3,5.1,6.2,9.1,12]); const vo=+(Vz-0.7).toFixed(1);
-    return { q:'제너 다이오드와 트랜지스터로 만든 정전압 회로에서 V<sub>Z</sub> = '+Vz+'[V], V<sub>BE</sub> = 0.7[V] 일 때 출력 V<sub>o</sub> 는?', a:vo+'[V]',
+    return { q:'제너가 NPN의 베이스 전압을 고정하는 이미터 폴로어에서 V<sub>Z</sub> = '+Vz+'[V], V<sub>BE</sub> = 0.7[V] 일 때 출력 V<sub>o</sub> 는?', a:vo+'[V]',
       ex:'V<sub>o</sub> = V<sub>Z</sub> − V<sub>BE</sub> = '+Vz+' − 0.7 = '+vo+'[V]',
       mk:()=>[(+(Vz+0.7).toFixed(1))+'[V]',Vz+'[V]','0.7[V]'] };
   }
@@ -1008,14 +1009,14 @@ function calcProblem(){
       ex:'n비트 병렬형에는 2ⁿ − 1 개가 필요합니다. 2^'+n+' − 1 = '+cnt+'개',
       mk:()=>[Math.pow(2,n)+'개',n+'개',(cnt+2)+'개'] };
   }
-  if(k===8){ const n=pick([3,4,5]), V=pick([5,8,10]); const st=+(V/Math.pow(2,n)).toFixed(4);
-    return { q:'기준 전압 '+V+'[V] 인 <b>'+n+'비트</b> DA 변환 회로의 <b>1스텝 전압</b>은?', a:st+'[V]',
+  if(k===8){ const n=pick([3,4,5]), V=pick([5,8,10]); const st=V/Math.pow(2,n);
+    return { q:'기준 전압 '+V+'[V] 인 <b>'+n+'비트</b> 이상적 DA 변환기에서 기준 전압 범위를 코드 수만큼 등분할 때 <b>1스텝 전압</b>은?', a:st+'[V]',
       ex:'1스텝 = '+V+'[V] × 1/2^'+n+' = '+V+'/'+Math.pow(2,n)+' = '+st+'[V]',
       mk:()=>[(+(V/n).toFixed(4))+'[V]',(+(st*2).toFixed(4))+'[V]',(+(V/(Math.pow(2,n)-1)).toFixed(4))+'[V]'] };
   }
   const n=pick([4,6,8,10]); const r=Math.pow(2,n-1);
   return { q:'<b>'+n+'비트 가산기형</b> DA 변환 회로에서 MSB 저항이 1[kΩ] 이면 <b>LSB 저항</b>은?', a:r+'[kΩ]',
-    ex:'저항은 2ⁿ 비율로 배열되므로 LSB는 MSB의 2^('+n+'−1) = '+r+'배입니다.',
+    ex:'하위 비트로 갈수록 저항이 두 배가 되므로 LSB는 MSB의 2^('+n+'−1) = '+r+'배입니다.',
     mk:()=>[Math.pow(2,n)+'[kΩ]',(n*2)+'[kΩ]',(r/2)+'[kΩ]'] };
 }
 function gameCalc(v){
@@ -1072,11 +1073,11 @@ const SORTS = [
            ['포토아이솔레이터',2],['포토인터럽터',2]] },
   { title:'이 변조 방식은 무엇을 바꾸는가?', cats:['진폭','주파수','위상','펄스의 폭'],
     items:[['AM',0],['ASK',0],['PAM',0],['FM',1],['FSK',1],['PSK',2],['PWM',3]] },
-  { title:'이 AD 변환 방식의 설명으로 맞는 갈래는?', cats:['가장 빠르지만 비교기가 많이 필요','카운터를 써서 느림','SAR 로 상위 비트부터 좁혀 감'],
+  { title:'이 AD 변환 방식의 설명으로 맞는 갈래는?', cats:['가장 빠르지만 비교기가 많이 필요','계수 또는 가감산 카운터로 코드를 조절','SAR 로 상위 비트부터 좁혀 감'],
     items:[['병렬형(플래시)',0],['계수형(계단형)',1],['추적형',1],['축차 근사형',2]] },
   { title:'이것은 직류 전원 회로의 몇 번째 단계인가?', cats:['변압','정류','평활','정전압 안정화'],
     items:[['교류 전압의 크기를 바꾼다',0],['다이오드로 한 방향만 흐르게 한다',1],
-           ['저역 통과 필터로 잡음을 없앤다',2],['제너 다이오드로 전압을 일정하게 한다',3]] },
+           ['저역 통과 필터로 리플을 줄인다',2],['제너 다이오드로 전압을 일정하게 한다',3]] },
   { title:'이 소자는 TTL 과 CMOS 중 어느 쪽 특징인가?', cats:['TTL','CMOS'],
     items:[['바이폴라 트랜지스터로 만든다',0],['대부분 +5[V]에서 동작한다',0],['동작 속도가 빠르다',0],
            ['증가형 MOS-FET 로 만든다',1],['3~18[V]로 사용 전압 범위가 넓다',1],
