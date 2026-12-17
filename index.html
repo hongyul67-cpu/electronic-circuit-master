@@ -145,6 +145,27 @@ td.ycell.bad button{color:var(--no)}
   .gates figure{width:84px}
   svg.gs{width:78px;height:44px}
 }
+
+/* 게임 링크로 연 동안만 수업 메뉴를 도구로 접습니다. */
+@media screen {
+ html[data-play-tone]:not([data-play-extras]):has(#lesson-game-strip button:not([hidden])) #app:has(#view #gBack)>:is(p,details,.tabs,nav.card){display:none!important}
+ #view:has(#gBack){scroll-margin-top:72px}
+ #view #gBack{min-height:42px}
+ #view .card:has(#gBack) .muted{line-height:1.58}
+ #view .card:has(#gBack) .row{gap:8px}
+ #view :is(.opts,.gopts) button{min-height:46px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+ #view :is(.opts,.gopts) button.correct{color:#12613d;background:#e5f8ed;border-color:#18784c;opacity:1}
+ #view :is(.opts,.gopts) button.wrong{color:#9c2828;background:#fff0ee;border-color:#cd554b;opacity:1}
+}
+
+#app>nav.card{display:flex;gap:9px;flex-wrap:wrap;align-items:stretch}
+#app>nav.card>h3{flex-basis:100%;margin:0}
+#app>nav.card>a.btn{display:flex;flex:auto;align-items:center;justify-content:center;text-align:center;min-height:44px;line-height:1.5;white-space:normal;text-decoration:none;word-break:keep-all}
+@media(max-width:570px){#app>nav.card>a.btn{flex-basis:100%}}
+#view .gopts{display:grid;gap:8px}
+#view .gopts button.btn{margin:0!important}
+#view #gTime{font-variant-numeric:tabular-nums}
+#view .qtext{overflow-wrap:anywhere}
 </style>
 </head>
 <body data-build="06371ec0">
@@ -1022,11 +1043,12 @@ function calcProblem(){
 function gameCalc(v){
   const gm = GAMES[2], LIMIT = 60;
   const st = { right:0, total:0, combo:0, best:0, wrong:[] };
+  const remaining = ()=>Math.max(0,LIMIT-Math.floor((Date.now()-t0)/1000));
   const t0 = Date.now();
   if(tick){ clearInterval(tick); }
   next();
   tick = setInterval(()=>{
-    const left = LIMIT - Math.round((Date.now()-t0)/1000);
+    const left = remaining();
     const e = document.getElementById('gTime');
     if(e) e.textContent = Math.max(0,left)+'초';
     if(left<=0) finish();
@@ -1038,13 +1060,14 @@ function gameCalc(v){
       '<div class="row" style="justify-content:space-between">'
       + '<span class="muted">맞힌 개수 <b>'+st.right+'</b> / '+st.total
       + (st.combo>1?' &nbsp;<span style="color:var(--pri);font-weight:800">'+st.combo+' 연속</span>':'')+'</span>'
-      + '<span id="gTime" style="font-weight:800;color:var(--pri)">'+LIMIT+'초</span></div>');
+      + '<span id="gTime" style="font-weight:800;color:var(--pri)">'+remaining()+'초</span></div>');
     const card = el('<div class="card"><div class="qtext">'+p.q+'</div><div class="gopts"></div></div>');
     v.appendChild(card);
     const wrap = card.querySelector('.gopts');
     opts.forEach(o=>{
       const b = el('<button class="btn" style="display:block;width:100%;margin:6px 0">'+o+'</button>');
       b.onclick = ()=>{
+        if(!remaining()) return finish();
         st.total++;
         if(o===p.a){ st.right++; st.combo++; st.best=Math.max(st.best,st.combo);
                      try{ if(window.FX){FX.burst(b);FX.punch(b);} }catch(e){} }
@@ -1060,7 +1083,7 @@ function gameCalc(v){
     const pct = st.total ? Math.round(st.right/st.total*100) : 0;
     const w = st.wrong.slice(0,8);
     if(st.wrong.length>8) w.push('… 그 밖 '+(st.wrong.length-8)+'개');
-    gameFinish(v, gm, pct, st.right, Math.max(st.total,1), LIMIT, w,
+    gameFinish(v, gm, pct, st.right, st.total, LIMIT, w,
       ['전자회로 회로 계산 '+st.right+'개 정답 · 최고 '+st.best+'연속']);
   }
 }
