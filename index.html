@@ -613,7 +613,7 @@ function gameHead(v, gm, extraHtml){
   $('#gBack').onclick = ()=>{ if(tick){clearInterval(tick);tick=null;} render('game'); };
   return c;
 }
-function gameFinish(v, gm, pct, right, total, sec, wrongList, extra){
+function gameFinish(v, gm, pct, right, total, sec, wrongList, extra, review){
   if(ST.best[gm.id]==null || pct>ST.best[gm.id]){ ST.best[gm.id]=pct; save(); }
   v.innerHTML='';
   gameHead(v, gm);
@@ -622,7 +622,25 @@ function gameFinish(v, gm, pct, right, total, sec, wrongList, extra){
     + '<div class="muted">'+total+'문제 중 '+right+'개 정답 · '+sec+'초</div>'
     + '<div id="rankBox" style="margin-top:12px"></div>'
     + '<div id="rSubmitAnchor" style="margin-top:12px"></div></div>'));
-  if(wrongList && wrongList.length){
+  if(review && review.length){
+    const box=el('<details class="card speed-review" style="min-width:0;overflow-wrap:anywhere"><summary style="cursor:pointer;padding:8px 0;font-weight:700">문제별 풀이</summary></details>');
+    box.querySelector('summary').textContent+=' · '+review.length+'문제 (오답 '+(total-right)+'개)';
+    const filter=el('<button type="button" class="btn" aria-pressed="false" style="margin:8px 0">틀린 문제만 보기</button>');
+    if(total>right)box.appendChild(filter);
+    const ordered=[];
+    review.forEach((r,i)=>{
+      const row=el('<div class="speed-detail" style="padding:12px 0;border-top:1px solid #8797ac55;line-height:1.65;white-space:pre-line"></div>');
+      row.textContent=(i+1)+'번 · '+(r.ok?'정답':'오답')+'  '+r.q+'\n내 선택 '+r.choice+'  /  정답 '+r.answer+'\n'+r.why;
+      box.appendChild(row);ordered.push(row);
+    });
+    filter.onclick=()=>{
+      const only=filter.getAttribute('aria-pressed')!=='true';
+      filter.setAttribute('aria-pressed',String(only));
+      filter.textContent=only?'전체 문제 보기':'틀린 문제만 보기';
+      ordered.forEach((row,i)=>row.hidden=only && review[i].ok);
+    };
+    v.appendChild(box);
+  } else if(wrongList && wrongList.length){
     v.appendChild(el('<div class="card"><h3>📕 놓친 것</h3><div class="muted">'
       + wrongList.map(w=>'· '+w).join('<br>') + '</div></div>'));
   }
@@ -1041,6 +1059,7 @@ function calcProblem(){
     mk:()=>[Math.pow(2,n)+'[kΩ]',(n*2)+'[kΩ]',(r/2)+'[kΩ]'] };
 }
 function gameCalc(v){
+  const review=[];
   const gm = GAMES[2], LIMIT = 60;
   const st = { right:0, total:0, combo:0, best:0, wrong:[] };
   const remaining = ()=>Math.max(0,LIMIT-Math.floor((Date.now()-t0)/1000));
@@ -1069,6 +1088,7 @@ function gameCalc(v){
       b.onclick = ()=>{
         if(!remaining()) return finish();
         st.total++;
+        review.push({q:p.q.replace(/<[^>]+>/g,''), choice:o, answer:p.a, ok:o===p.a, why:p.ex});
         if(o===p.a){ st.right++; st.combo++; st.best=Math.max(st.best,st.combo);
                      try{ if(window.FX){FX.burst(b);FX.punch(b);} }catch(e){} }
         else { st.combo=0; st.wrong.push(p.q.replace(/<[^>]+>/g,'')+' → '+p.a);
@@ -1084,7 +1104,7 @@ function gameCalc(v){
     const w = st.wrong.slice(0,8);
     if(st.wrong.length>8) w.push('… 그 밖 '+(st.wrong.length-8)+'개');
     gameFinish(v, gm, pct, st.right, st.total, LIMIT, w,
-      ['전자회로 회로 계산 '+st.right+'개 정답 · 최고 '+st.best+'연속']);
+      ['전자회로 회로 계산 '+st.right+'개 정답 · 최고 '+st.best+'연속'], review);
   }
 }
 
